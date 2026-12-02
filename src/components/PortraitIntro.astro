@@ -1,3 +1,13 @@
+---
+const codeLines = [
+  'task.read()', 'context.load()', 'agent.plan(task)', 'steps.map(run)',
+  'prompt.compose()', 'model.generate()', 'output.validate()', 'review(result)',
+  'diff.inspect()', 'tests.generate()', 'suite.run()', 'assert(actual, expected)',
+  'trace.start()', 'events.stream()', 'queue.consume()', 'worker.process(event)',
+  'cache.get(key)', 'result.serialize()', 'trace.finish()', 'report.render()',
+  'git diff --check', 'pnpm build', 'preview.open()', 'checks.complete()',
+];
+---
 <section id="portrait" aria-label="Backend and AI engineering">
   <div class="side backend">
     <h2>backend</h2>
@@ -5,8 +15,12 @@
     <a href="/work/">Explore my systems →</a>
   </div>
   <div class="photo">
-    <img src="/rishabh-portrait.webp" alt="Rishabh Raj" width="660" height="900" loading="lazy" />
-    <div class="overlay" aria-hidden="true"><code>{['task.read()', 'context.load()', 'agent.plan()', 'skills.run()', 'review(result)'].map((line, i) => <span style={`--delay:${i * 85 + 200}ms`}>{line}</span>)}</code></div>
+    <img src="/rishabh-portrait.webp?v=editorial" alt="Rishabh Raj" width="660" height="900" loading="lazy" />
+    <div class="overlay" aria-hidden="true">
+      <div class="code-stream">
+        {[0, 1].map(() => <code>{codeLines.map(line => <span>{line}</span>)}</code>)}
+      </div>
+    </div>
   </div>
   <div class="side ai">
     <h2>&lt;ai builder&gt;</h2>
@@ -23,9 +37,14 @@
       if (!pointerMotion.matches) return;
       const bounds = photo.getBoundingClientRect();
       const position = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
-      photo.style.setProperty('--split', (25 + position * 50) + '%');
+      const height = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+      photo.style.setProperty('--pan-x', (0.5 - position) * 12 + 'px');
+      photo.style.setProperty('--pan-y', (0.5 - height) * 10 + 'px');
+      photo.style.setProperty('--split', (1 - position ** 2) * 65 + '%');
     });
-    photo.addEventListener('pointerleave', () => photo.style.removeProperty('--split'));
+    photo.addEventListener('pointerleave', () => {
+      for (const property of ['--split', '--pan-x', '--pan-y']) photo.style.removeProperty(property);
+    });
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) {
         portrait.classList.add('entered');
@@ -45,21 +64,43 @@
   .backend p { margin-left:auto; }
   a { display:inline-block; padding:6px 0; color:inherit; font:.9rem/1.5 ui-monospace,monospace; text-underline-offset:6px; }
   .photo { position:relative; overflow:hidden; align-self:stretch; min-height:350px; aspect-ratio:660/900; }
-  img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 35%; }
-  .overlay { position:absolute; inset:0 0 0 50%; background:linear-gradient(155deg,#7136d99c,#24225869); border-left:1px solid #dfcbfc8c; }
-  code { position:absolute; bottom:7%; left:8%; color:#fff; text-shadow:0 1px 3px #30203c; font:500 clamp(.65rem,1vw,.9rem)/1.8 ui-monospace,monospace; }
-  code span { display:block; white-space:nowrap; }
+  img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 55%; }
+  .overlay { position:absolute; inset:0 0 0 var(--split,50%); overflow:hidden; border-left:1px solid #dfcbfc8c; background:linear-gradient(155deg,#5723ac91,#45378776 55%,#20385d87); }
+  section:has(.ai:focus-within) .overlay { left:0; }
+  @media(hover:hover){
+    section:has(.ai:hover) .overlay { left:0; }
+  }
+  .code-stream { position:absolute; inset:0 0 auto; }
+  .code-stream code { display:block; padding-inline:6%; color:#f5f1ffdc; text-shadow:0 1px 3px #21153999; font:500 clamp(.67rem,.9vw,.87rem)/1.65 ui-monospace,monospace; }
+  .code-stream span { display:block; white-space:nowrap; }
+  .code-stream span:nth-child(4n+1) { color:#e4ddffbf; }
+  .code-stream span:nth-child(4n+3) { color:#f7edffbf; }
+  @supports (height:1cqh) {
+    .overlay { container-type:size; }
+    .code-stream span { line-height:max(1.65em,4.2cqh); }
+  }
   @media(prefers-reduced-motion:no-preference){
+    img { transform:translate(var(--pan-x,0px),var(--pan-y,0px)) scale(1.05); transition:transform .45s ease-out; }
+    .entered img { animation:portrait-settle 1.25s cubic-bezier(.2,.7,.2,1); }
+    .photo::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; background:linear-gradient(115deg,transparent 38%,#e5cbff35 49%,#fff5 50%,transparent 52%); }
+    .entered .photo::after { animation:portrait-light 1.5s ease-out both; }
+    .entered .overlay::before { background-size:100% 180%; animation:portrait-pulse 1.8s ease-in-out 2 alternate; }
+    @keyframes portrait-light {
+      from { transform:translateX(-80%); opacity:0; }
+      35% { opacity:.85; }
+      to { transform:translateX(85%); opacity:0; }
+    }
+    @keyframes portrait-settle { from { transform:scale(1.13); } }
+    @keyframes portrait-pulse { to { background-position:0 100%; box-shadow:0 0 18px #bb87ff; } }
     .overlay { left:var(--split,50%); transition:left .28s ease-out; }
     .overlay::before { content:''; position:absolute; left:-1px; inset-block:0; width:2px; background:linear-gradient(transparent,#e5d4ff,transparent); box-shadow:0 0 12px #bc90ff; }
     section:has(.backend:focus-within) { --split:68%; }
-    section:has(.ai:focus-within) { --split:32%; }
     @media(hover:hover){
       section:has(.backend:hover) { --split:68%; }
-      section:has(.ai:hover) { --split:32%; }
     }
     .entered .side { animation:portrait-arrive .65s ease-out both; }
-    .entered code span { animation:portrait-arrive .42s var(--delay) ease-out both; }
+    .entered .code-stream { animation:code-scroll 24s linear infinite; }
+    @keyframes code-scroll { to { transform:translateY(-50%); } }
     .entered .overlay { animation:portrait-sweep .85s cubic-bezier(.2,.75,.25,1); }
     @keyframes portrait-sweep { from { left:95%; } }
     @keyframes portrait-arrive { from { opacity:0; transform:translateY(10px); } }

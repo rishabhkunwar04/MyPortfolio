@@ -24,13 +24,23 @@ const expertise = [
 ];
 const rows = [
   [
+    [null,'Claude Code','AI-assisted development'],
+    [null,'GitHub Copilot','Coding assistance'],
     ['java','Java','Backend services'], ['go','Go','API development'],
     ['python','Python','Automation'], ['spring','Spring Boot','Microservices'],
+    [null,'AI code review','Suggested fixes in pull requests'],
+    [null,'AWS','Cloud infrastructure','AWS'], [null,'Linux','Operating systems','~$'],
+    [null,'CI/CD','Build and deployment pipelines','CI'],
     ['apachekafka','Kafka','Event streaming'], ['rabbitmq','RabbitMQ','Messaging'],
   ],
   [
+    [null,'ChatGPT','Conversational AI'],
+    [null,'Prompt Engineering','Designing model instructions'],
     ['postgresql','PostgreSQL','Relational data'], ['redis','Redis','Caching'],
+    [null,'SQL','Relational queries','DB'], [null,'NoSQL','Nonrelational data','DB'],
+    [null,'Apache Airflow','Workflow orchestration','AF'],
     ['mongodb','MongoDB','Document storage'], ['docker','Docker','Containers'],
+    [null,'Generative AI','Test generation'],
     ['kubernetes','Kubernetes','Orchestration'], ['git','Git','Version control'],
   ],
 ];
@@ -58,8 +68,11 @@ const rows = [
         <div class="lane"><div class="track">
           {[false, true].map(duplicate => (
             <ul aria-hidden={duplicate ? 'true' : undefined}>
-              {row.map(([icon,name,use]) => (
-                <li><img src={`/tool-icons/${icon}.svg`} alt="" width="28" height="28" loading="lazy" />
+              {row.map(([icon,name,use,mark]) => (
+                <li>
+                  {icon
+                    ? <img src={`/tool-icons/${icon}.svg`} alt="" width="28" height="28" loading="lazy" />
+                    : <span class:list={['tool-mark', { technical: mark }]} aria-hidden="true">{mark ?? 'AI'}</span>}
                   <div><strong>{name}</strong><small>{use}</small></div>
                 </li>
               ))}
@@ -104,6 +117,8 @@ const rows = [
   .track ul[aria-hidden="true"] { display: none; }
   .track li { display: flex; align-items: center; gap: 12px; background: #202c29; border: 1px solid #3c4a45; border-radius: 12px; padding: 12px 16px; }
   .track img { box-sizing: content-box; padding: 7px; border-radius: 9px; background: #e1e9e3; }
+  .tool-mark { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 9px; background: #eab3bc; color: #202c29; font: 600 1rem monospace; }
+  .tool-mark.technical { background:#badbcf; }
   .track strong, .track small { display: block; }
   .track small { color: #b8c9bf; font-size: .875rem; }
   @media (prefers-reduced-motion: no-preference) {

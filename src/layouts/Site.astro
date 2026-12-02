@@ -30,6 +30,7 @@ const links = [
         <a class="wordmark" href="/" aria-label="Rishabh Raj, home">RishabhRaj.</a>
         <nav aria-label="Main navigation">
           {links.map(([label, href]) => <a href={href} aria-current={path === href ? 'page' : href === '/work/' && path.startsWith('/work/') ? 'location' : undefined}>{label}</a>)}
+          {path === '/' && <a class="booking" href="https://topmate.io/rishabh_raj100">Book 1:1</a>}
         </nav>
         <div class="actions">
           <a href="/rishabh-raj-resume.pdf" download aria-label="Download résumé">./resume ↓</a>
@@ -71,12 +72,13 @@ const links = [
   .mast a { text-decoration:none; white-space:nowrap; }
   nav a,.actions a { border:1px solid transparent; border-radius:999px; padding:9px 14px; font-size:.95rem; color:#c0bdcb; }
   nav a:hover,nav a[aria-current] { color:white; background:#262035; border-color:#7051a7; }
+  nav .booking { border-color:#7051a7; color:#e5d5ff; }
   .actions a { border-color:#403c49; font:.85rem/1.5 ui-monospace,monospace; }
   .actions .hire { background:#142721; color:#62dfab; border-color:#357b63; }
   .actions a:hover { color:white; border-color:currentColor; }
-  @media(max-width:880px){
+  @media(max-width:1024px){
     .bar { flex-wrap:wrap; justify-content:space-between; gap:4px 8px; padding-block:9px 5px; }
-    nav { order:3; width:100%; justify-content:center; gap:0; }
+    nav { order:3; width:100%; flex-wrap:wrap; justify-content:center; gap:0; }
     nav a { padding:7px min(2vw,14px); font-size:.86rem; }
     .actions a { padding:6px 9px; font-size:.76rem; }
   }
